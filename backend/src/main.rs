@@ -17,7 +17,10 @@ async fn main() {
     init_tracing();
 
     let state = AppState::new(GameService::default());
-    let frontend_dist = PathBuf::from("frontend").join("dist");
+    let frontend_dist = PathBuf::from("..")
+        .join("frontend")
+        .join("src")
+        .join("dist");
     let static_files = ServeDir::new(frontend_dist.clone())
         .not_found_service(ServeFile::new(frontend_dist.join("index.html")));
 

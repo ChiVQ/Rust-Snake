@@ -1,2 +1,5 @@
 /target
+/backend/target
+/frontend/src/node_modules
+/frontend/src/dist
 .vscode

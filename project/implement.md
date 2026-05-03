@@ -28,6 +28,8 @@ git --version
 From the repository root:
 
 ```powershell
+New-Item -ItemType Directory -Force backend | Out-Null
+Set-Location backend
 cargo init --bin .
 ```
 
@@ -42,21 +44,22 @@ cargo add serde_json tower-http tracing tracing-subscriber
 Recommended backend module split:
 
 ```text
-src\
-  main.rs
-  api\
-    mod.rs
-    handlers.rs
-    dto.rs
-  app\
-    mod.rs
-    service.rs
-  game\
-    mod.rs
-    board.rs
-    engine.rs
-    snake.rs
-    state.rs
+backend\
+  src\
+    main.rs
+    api\
+      mod.rs
+      handlers.rs
+      dto.rs
+    app\
+      mod.rs
+      service.rs
+    game\
+      mod.rs
+      board.rs
+      engine.rs
+      snake.rs
+      state.rs
 ```
 
 ## Phase 3: Implement the game engine first
@@ -112,7 +115,7 @@ POST /api/game/restart
 
 Recommended request/response approach:
 
-- define DTOs in `src\api\dto.rs`
+- define DTOs in `backend\src\api\dto.rs`
 - keep HTTP-specific types out of the core game engine
 - return JSON for all API calls
 
@@ -130,13 +133,13 @@ This keeps the first version easy to debug.
 Create the frontend app:
 
 ```powershell
-npm create vite@latest frontend -- --template vanilla-ts
+npm create vite@latest frontend\src -- --template vanilla-ts
 ```
 
 Then install dependencies:
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm install
 ```
 
@@ -145,16 +148,20 @@ Suggested frontend structure:
 ```text
 frontend\
   src\
-    main.ts
-    api\
-      client.ts
-    game\
-      renderer.ts
-      input.ts
-      types.ts
-    ui\
-      screen.ts
-      score.ts
+    package.json
+    vite.config.ts
+    public\
+    src\
+      main.ts
+      api\
+        client.ts
+      game\
+        renderer.ts
+        input.ts
+        types.ts
+      ui\
+        screen.ts
+        score.ts
 ```
 
 ## Phase 7: Build the frontend in small pieces
@@ -225,7 +232,7 @@ For the first version, prioritize backend tests over frontend tests.
 
 ## Phase 10: Serve the built frontend from Rust
 
-After `frontend\dist` exists:
+After `frontend\src\dist` exists:
 
 1. configure the Rust server to serve static files
 2. map `/` to the frontend entry file

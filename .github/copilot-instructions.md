@@ -45,17 +45,20 @@ Keep the architecture split into layers:
 As the project is implemented, prefer this structure:
 
 ```text
-Cargo.toml
-src\
-  main.rs
-  api\
-  app\
-  game\
-  models\
-frontend\
-  package.json
+backend\
+  Cargo.toml
   src\
-  public\
+    main.rs
+    api\
+    app\
+    game\
+    models\
+frontend\
+  src\
+    package.json
+    vite.config.ts
+    public\
+    src\
 build\
   scripts\
 test\
@@ -66,21 +69,22 @@ project\
 Suggested backend module split:
 
 ```text
-src\
-  main.rs
-  api\
-    mod.rs
-    handlers.rs
-    dto.rs
-  app\
-    mod.rs
-    service.rs
-  game\
-    mod.rs
-    board.rs
-    engine.rs
-    snake.rs
-    state.rs
+backend\
+  src\
+    main.rs
+    api\
+      mod.rs
+      handlers.rs
+      dto.rs
+    app\
+      mod.rs
+      service.rs
+    game\
+      mod.rs
+      board.rs
+      engine.rs
+      snake.rs
+      state.rs
 ```
 
 ## Implementation priorities
@@ -103,44 +107,50 @@ For the first version, prefer **HTTP polling** over WebSocket.
 
 ## Build, test, and lint commands
 
-These are the target commands once the skeleton described in `project\implement.md` exists.
+These are the target commands for the current repository layout.
 
 ### Backend
 
 ```powershell
+Set-Location backend
 cargo run
+Set-Location backend
 cargo fmt --all
+Set-Location backend
 cargo clippy --all-targets --all-features -- -D warnings
+Set-Location backend
 cargo test
+Set-Location backend
 cargo test snake_moves_forward
+Set-Location backend
 cargo test game::engine::tests::snake_moves_forward
 ```
 
 ### Frontend
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm install
+Set-Location frontend\src
 npm run dev
-npm run lint
-npm run test
-npm run test -- gameLoop
+Set-Location frontend\src
 npm run build
 ```
 
 ### Release
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm run build
-Set-Location ..
+Set-Location ..\..
+Set-Location backend
 cargo build --release
 ```
 
 Expected executable location after release build:
 
 ```text
-target\release\rust-snake.exe
+backend\target\release\rust-snake.exe
 ```
 
 ## API shape to preserve
@@ -159,7 +169,7 @@ POST /api/game/restart
 ## Working style for future Copilot sessions
 
 - Read the docs under `project\` before making structural decisions
-- If implementation files do not exist yet, create them to match the planned architecture instead of inventing a different stack
+- Keep the backend under `backend\` and the Vite app under `frontend\src\`
 - When adding logic, preserve the domain/app/API separation
 - When explaining changes, keep the explanation accessible to a beginner learning Rust and frontend development
 - When tests or commands are referenced, align them with `project\run.md` unless the repository has already evolved beyond that plan

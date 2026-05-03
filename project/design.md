@@ -143,17 +143,20 @@ Keep backend rules authoritative. The frontend should display state, not decide 
 This layout fits the existing repository structure while keeping responsibilities clear:
 
 ```text
-Cargo.toml
-src\
-  main.rs
-  api\
-  app\
-  game\
-  models\
-frontend\
-  package.json
+backend\
+  Cargo.toml
   src\
-  public\
+    main.rs
+    api\
+    app\
+    game\
+    models\
+frontend\
+  src\
+    package.json
+    vite.config.ts
+    public\
+    src\
 build\
   scripts\
 test\

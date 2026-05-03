@@ -9,6 +9,7 @@ These commands match the repository in its current implemented state.
 Run the Rust backend:
 
 ```powershell
+Set-Location backend
 cargo run
 ```
 
@@ -21,30 +22,35 @@ http://127.0.0.1:3000
 Format backend code:
 
 ```powershell
+Set-Location backend
 cargo fmt --all
 ```
 
 Lint backend code:
 
 ```powershell
+Set-Location backend
 cargo clippy --all-targets --all-features -- -D warnings
 ```
 
 Run all backend tests:
 
 ```powershell
+Set-Location backend
 cargo test
 ```
 
 Run a single backend unit test:
 
 ```powershell
+Set-Location backend
 cargo test snake_moves_forward
 ```
 
 Run a single backend API test:
 
 ```powershell
+Set-Location backend
 cargo test health_endpoint_returns_ok
 ```
 
@@ -53,13 +59,14 @@ cargo test health_endpoint_returns_ok
 Install frontend dependencies:
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm install
 ```
 
 Run the frontend dev server:
 
 ```powershell
+Set-Location frontend\src
 npm run dev
 ```
 
@@ -72,12 +79,14 @@ http://127.0.0.1:3000
 Build frontend assets:
 
 ```powershell
+Set-Location frontend\src
 npm run build
 ```
 
 Preview the built frontend bundle:
 
 ```powershell
+Set-Location frontend\src
 npm run preview
 ```
 
@@ -88,13 +97,14 @@ Use two terminals.
 ### Terminal 1
 
 ```powershell
+Set-Location backend
 cargo run
 ```
 
 ### Terminal 2
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm install
 npm run dev
 ```
@@ -103,12 +113,13 @@ Then open the frontend URL shown by Vite in the browser.
 
 ## Integrated local run
 
-After the frontend has been built, the Rust server serves `frontend\dist` directly:
+After the frontend has been built, the Rust server serves `frontend\src\dist` directly:
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm run build
-Set-Location ..
+Set-Location ..\..
+Set-Location backend
 cargo run
 ```
 
@@ -123,30 +134,32 @@ http://127.0.0.1:3000
 ## Development build
 
 ```powershell
+Set-Location backend
 cargo build
 ```
 
 ## Release build
 
 ```powershell
-Set-Location frontend
+Set-Location frontend\src
 npm run build
-Set-Location ..
+Set-Location ..\..
+Set-Location backend
 cargo build --release
 ```
 
 Expected release executable:
 
 ```text
-target\release\rust-snake.exe
+backend\target\release\rust-snake.exe
 ```
 
 ## Release packaging
 
 For a first Windows release, package:
 
-1. `target\release\rust-snake.exe`
-2. `frontend\dist\`
+1. `backend\target\release\rust-snake.exe`
+2. `frontend\src\dist\`
 
 Suggested release folder:
 
@@ -155,26 +168,29 @@ build\
   release\
     rust-snake.exe
     frontend\
-      dist\
+      src\
+        dist\
 ```
 
 Example PowerShell packaging flow:
 
 ```powershell
 New-Item -ItemType Directory -Force build\release | Out-Null
-Copy-Item target\release\rust-snake.exe build\release\
-Copy-Item -Recurse frontend\dist build\release\frontend\
+Copy-Item backend\target\release\rust-snake.exe build\release\
+Copy-Item -Recurse frontend\src\dist build\release\frontend\src\
 ```
 
 ## Release checklist
 
 ```powershell
+Set-Location backend
 cargo fmt --all
 cargo test
 cargo clippy --all-targets --all-features -- -D warnings
-Set-Location frontend
+Set-Location ..\frontend\src
 npm run build
-Set-Location ..
+Set-Location ..\..
+Set-Location backend
 cargo build --release
 ```
 
