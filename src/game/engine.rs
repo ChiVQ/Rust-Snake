@@ -3,6 +3,7 @@ use super::{
     snake::{Direction, Snake},
     state::{GameState, GameStatus},
 };
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const DEFAULT_BOARD_WIDTH: i32 = 20;
 pub const DEFAULT_BOARD_HEIGHT: i32 = 20;
@@ -11,7 +12,7 @@ pub const DEFAULT_BOARD_HEIGHT: i32 = 20;
 pub struct GameEngine {
     state: GameState,
     pending_direction: Option<Direction>,
-    spawn_seed: usize,
+    spawn_seed: u64,
 }
 
 impl Default for GameEngine {
@@ -25,7 +26,7 @@ impl GameEngine {
         let mut engine = Self {
             state: Self::build_state(board, GameStatus::Ready),
             pending_direction: None,
-            spawn_seed: 0,
+            spawn_seed: initial_spawn_seed(board),
         };
 
         let occupied = engine.state.snake.body.clone();
@@ -154,10 +155,27 @@ impl GameEngine {
             return None;
         }
 
-        let index = self.spawn_seed % free_cells.len();
-        self.spawn_seed = self.spawn_seed.wrapping_add(1);
+        let index = self.next_spawn_index(free_cells.len());
         Some(free_cells[index])
     }
+
+    fn next_spawn_index(&mut self, len: usize) -> usize {
+        self.spawn_seed = self
+            .spawn_seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+
+        ((self.spawn_seed >> 32) as usize) % len
+    }
+}
+
+fn initial_spawn_seed(board: Board) -> u64 {
+    let time_seed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_nanos() as u64)
+        .unwrap_or(0);
+
+    time_seed ^ ((board.width as u64) << 32) ^ (board.height as u64)
 }
 
 #[cfg(test)]
@@ -239,6 +257,21 @@ mod tests {
             .expect("expected a free cell");
 
         assert!(!occupied.contains(&food));
+    }
+
+    #[test]
+    fn food_spawn_is_not_locked_to_first_free_cell() {
+        let mut engine = GameEngine::new(Board::new(5, 5));
+        engine.spawn_seed = 1;
+        let occupied = vec![Point::new(2, 2), Point::new(2, 3), Point::new(2, 4)];
+        let first_free_cell = Point::new(0, 0);
+
+        let food = engine
+            .next_food_position(&occupied)
+            .expect("expected a free cell");
+
+        assert!(!occupied.contains(&food));
+        assert_ne!(food, first_free_cell);
     }
 
     #[test]
